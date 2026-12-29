@@ -1,0 +1,189 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Від HTML до пікселя — інформаційні шари</title>
+<style>
+:root{color-scheme:light;--ink:#183247;--muted:#607483;--line:#dbe4e7;--blue:#2769b6;--violet:#7854b9;--amber:#a96816;--green:#19795e;--paper:#fff}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#f5f8f8;color:var(--ink);font-family:"Segoe UI",Inter,system-ui,sans-serif}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid #1a67b8;outline-offset:3px}
+#app{position:relative;height:100dvh;width:100vw;overflow:hidden;background:radial-gradient(ellipse at 49% 48%,#fff 0%,#f8faf9 58%,#eef4f4 100%)}
+header{position:absolute;top:0;left:0;right:0;padding:22px 29px 18px;z-index:3;background:#fffffff0;border-bottom:1px solid #dce5e9;backdrop-filter:blur(10px)}
+.headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}h1{margin:0;font-size:clamp(23px,3.1vw,34px);font-weight:750;letter-spacing:-.035em;line-height:1.08}.subtitle{margin:7px 0 0;color:var(--muted);font-size:14px}
+.action{background:white;border:1px solid #cad8dc;border-radius:8px;padding:9px 13px;color:#35505d;font-size:13px;white-space:nowrap}.action:hover{background:#edf5f5}.tools{display:flex;gap:7px;align-items:center}
+.layerbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:17px}.layerbar .label{font-weight:650;font-size:13px;color:#536a78;margin-right:4px}
+.layer{display:inline-flex;align-items:center;gap:9px;border:1px solid #d5e0e5;color:#627580;background:#f7f9fa;border-radius:8px;padding:8px 13px;font-weight:630;font-size:14px;white-space:nowrap;transition:background .15s,border .15s}.layer .check{display:grid;place-items:center;width:16px;height:16px;border:1.5px solid #a8b5bc;border-radius:4px;background:#fff;font-size:12px;color:#fff}.layer[aria-pressed=true]{border-color:var(--c);color:var(--c);background:var(--tint)}.layer[aria-pressed=true] .check{border-color:var(--c);background:var(--c)}.layer:not([aria-pressed=true]) .check span{visibility:hidden}.layer:hover{box-shadow:0 2px 9px #234a6b13}
+.layer-options{display:flex;gap:6px;margin-left:auto}.tiny{background:none;padding:7px;border:0;border-bottom:1px solid #aabfc5;color:#526e7c;font-size:12px}.tiny:hover{color:#176f58}
+#liveDemo{position:absolute;z-index:2;width:318px;height:227px;border:0;background:#fff;transform-origin:top left;border-radius:4px}.simulate:disabled{opacity:.45;cursor:not-allowed}.simulate:disabled:hover{background:#fff4df}
+#scene{position:absolute;width:100%;height:100%;inset:0;z-index:1;cursor:default;touch-action:pan-y}
+#legend{position:absolute;bottom:0;left:0;right:0;z-index:3;background:#fffffff0;border-top:1px solid #dce6e7;display:flex;align-items:center;justify-content:space-between;padding:11px 28px;gap:12px;backdrop-filter:blur(9px);font-size:13px;color:#5b707b}.toggle-state{display:flex;gap:10px;align-items:center}.simulate{border:1px solid #dca659;background:#fff4df;color:#86500b;font-weight:680;padding:8px 12px;border-radius:7px;font-size:13px;white-space:nowrap}.simulate:hover{background:#fbe7be}.state{font-size:12px;color:#78591d;white-space:nowrap}.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#b6812f;margin-right:5px}.hint{font-size:12px;line-height:1.4;text-align:right}
+#popup{position:absolute;z-index:5;width:min(400px,calc(100vw - 28px));max-height:65vh;overflow:auto;background:#fff;border:1px solid #c5d6dd;border-radius:13px;box-shadow:0 15px 48px #25495428;padding:20px 22px;animation:open .16s ease-out}#popup[hidden]{display:none}#popup h2{font-size:21px;margin:3px 24px 12px 0;line-height:1.2;letter-spacing:-.02em}#popup p{font-size:15px;line-height:1.5;color:#3d5869;margin:10px 0}#popup pre{font-size:13px;line-height:1.5;white-space:pre-wrap;border:1px solid #dae4eb;background:#f3f7fb;border-radius:7px;padding:11px 12px;color:#244761;margin:12px 0 0}#popup ol{padding-left:20px;line-height:1.55;font-size:14px;color:#3d5764}#popup li+li{margin-top:7px}.popkind{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#4f758b}.close{position:absolute;right:11px;top:8px;background:none;border:0;color:#4a6574;font-size:24px;padding:4px;border-radius:6px}.close:hover{background:#f2f6f7}@keyframes open{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
+#sr{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+@media(max-width:850px){header{padding:16px 16px 13px}.subtitle{font-size:12px}.layerbar{gap:5px;margin-top:11px}.layerbar .label{display:none}.layer{padding:7px 9px;font-size:12px;gap:6px}.layer-options{margin-left:0}.tiny{font-size:11px}.tools .action{font-size:11px;padding:7px 9px}#legend{padding:8px 12px;flex-wrap:wrap;gap:6px}.hint{font-size:10px;text-align:left}.simulate{font-size:12px;padding:7px 9px}}
+@media(max-width:520px){.headrow h1{font-size:22px}.subtitle{max-width:260px}.tools{flex-direction:column;gap:5px}.tools .action{font-size:10px}.layer{font-size:11px;padding:6px}.layerbar{gap:4px}.layer-options{display:none}.state{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="app">
+<canvas id="scene" aria-label="Інтерактивна схема формування вебсторінки у браузері"></canvas>
+<iframe id="liveDemo" title="Демонстраційна вебсторінка" srcdoc="<!doctype html><html lang=uk><head><meta charset=utf-8><title>Вебтехнології</title></head><body></body></html>"></iframe>
+<header id="header"><div class="headrow"><div><h1>Від HTML до пікселя</h1><p class="subtitle">Як браузер формує вебсторінку · підключайте й відключайте ресурси</p></div><div class="tools"><button class="action" id="task">Завдання</button><button class="action" id="fullscreen" aria-label="Повноекранний режим">⛶ На весь екран</button></div></div>
+<nav class="layerbar" aria-label="Інформаційні шари"><span class="label">Підключення</span>
+<button class="layer" data-layer="dom" aria-pressed="true" style="--c:#2769b6;--tint:#eaf3ff"><span class="check"><span>✓</span></span>HTML · DOM</button>
+<button class="layer" data-layer="css" aria-pressed="true" style="--c:#7854b9;--tint:#f2ecff"><span class="check"><span>✓</span></span>CSS · CSSOM</button>
+<button class="layer" data-layer="js" aria-pressed="true" style="--c:#a96816;--tint:#fff3de"><span class="check"><span>✓</span></span>JavaScript</button>
+<button class="layer" data-layer="render" aria-pressed="true" style="--c:#19795e;--tint:#e7f6ef"><span class="check"><span>✓</span></span>Рендеринг</button>
+<div class="layer-options"><button class="tiny" id="all">Усі шари</button><button class="tiny" id="none">Очистити</button></div></nav></header>
+<footer id="legend"><div class="toggle-state"><button class="simulate" id="simulate">Виконати JavaScript</button><span class="state" id="state"><span class="status-dot"></span>Примітка видима</span></div><div class="hint" id="hint">Натискайте на елементи схеми для пояснень. Рендеринг — умовний режим навчальної моделі.</div></footer>
+<section id="popup" role="dialog" aria-labelledby="popTitle" hidden><button class="close" id="close" aria-label="Закрити">×</button><div id="popContent"></div></section>
+<div id="sr" aria-live="polite"></div></main>
+<script>
+const $=id=>document.getElementById(id),canvas=$('scene'),g=canvas.getContext('2d');
+const enabled={dom:true,css:true,js:true,render:true};
+const theme={dom:{main:'#2769b6',light:'#eaf3ff',mid:'#b9d7f4'},css:{main:'#7854b9',light:'#f2ecff',mid:'#d9c8f6'},js:{main:'#a96816',light:'#fff3de',mid:'#f2d49b'},render:{main:'#19795e',light:'#e8f6ee',mid:'#b7dec8'},neutral:{main:'#748995',light:'#f1f4f5',mid:'#dce6e9'}};
+const MODEL_W=1620,MODEL_H=750;let W,H,dpr,k,ox,oy,activeHits=[],hidden=false,animationUntil=0,raf=0;
+const HTML_LINES=['<main>','  <h1>Вебтехнології</h1>','  <p class="note">DOM + CSSOM</p>','  <button id="toggle">','    Змінити видимість','  </button>','</main>'];
+const CSS_LINES=['body { margin: 0; font: 15px system-ui; }','main { padding: 16px; }','h1 { color: #2051a6; font-size: 25px; }','.note { background: #edf4ff; padding: 12px; }','.note.hidden { display: none; }','button { background: #2769b6; color: white;','  border: 0; border-radius: 6px; padding: 10px; }'];
+const JS_LINES=["const note = document.querySelector('.note');","document.querySelector('#toggle').onclick = () => {","  note.classList.toggle('hidden');","};"];
+const infos={
+ html:{type:'HTML',title:'HTML: вихідний документ',text:'HTML визначає структуру й зміст документа. Браузер розбирає HTML і будує DOM — об’єктне представлення документа. Приклад містить заголовок, примітку і кнопку.',code:HTML_LINES.join('\n')},
+ dom:{type:'DOM',title:'Document Object Model',text:'DOM — дерево вузлів документа, з яким може працювати JavaScript. У моделі послідовність елементів є main → h1, p, button. Якщо p отримує клас hidden, вузол залишається в DOM.',code:'document.querySelector(\'.note\')'},
+ css:{type:'CSS',title:'CSS: правила оформлення',text:'CSS визначає оформлення елементів. Селектори зіставляються з елементами документа; каскад та успадкування допомагають обчислити значення властивостей.',code:CSS_LINES.join('\n')},
+ cssom:{type:'CSSOM',title:'CSS Object Model',text:'CSSOM — об’єктне представлення таблиць стилів та їхніх правил. Тут схематично показано чотири з правил авторської таблиці стилів. Без CSS браузер застосовує власні стандартні стилі. Браузер поєднує інформацію DOM і стилів при визначенні того, що та як відображати.',code:'document.styleSheets'},
+ js:{type:'JavaScript',title:'Зміна стану через JavaScript',text:'Обробник натискання змінює список класів елемента p. За наявності авторських стилів клас hidden відповідає правилу display: none. Вузол не видаляється з DOM, проте його бокс не бере участі в розкладці. Без CSS клас змінюється, але примітка залишається видимою. Браузер повторно обчислює необхідні частини стилів та відображення.',code:JS_LINES.join('\n')},
+ tree:{type:'Рендеринг',title:'Дерево рендерингу',text:'Спрощена модель того, що браузер має відобразити. Для побудови використовуються DOM та обчислені стилі. Елемент із display: none не створює боксу. Реалізації браузерів можуть мати різні внутрішні структури.'},
+ layout:{type:'Рендеринг',title:'Layout — компонування',text:'Браузер обчислює геометрію: розміри й позиції боксів з урахуванням доступного простору. Якщо примітку приховано, її бокс не займає місця, а кнопка зміщується вгору.'},
+ paint:{type:'Рендеринг',title:'Paint — промальовування',text:'Формуються команди малювання: текст, колір, фон, рамки тощо. У цьому прикладі заголовок стає синім, а видима примітка отримує світло-блакитний фон.'},
+ composite:{type:'Рендеринг',title:'Compositing — композиція',text:'Браузер об’єднує необхідні промальовані шари в кінцеве зображення. Композиція — не обов’язково окремий шар для кожного HTML-елемента. Реальні рушії оптимізують перерахунки й промальовування.'},
+ result:{type:'Результат',title:'Вебсторінка на екрані',text:'У цьому вікні показано справжній HTML-документ. Відключення CSS вилучає авторські стилі, відключення JavaScript прибирає обробник кнопки, відключення HTML видаляє вміст. Перемикач рендерингу умовно приховує результат, не зупиняючи рушій браузера. Схеми внутрішньої роботи спрощені.'}
+};
+function resize(){let rect=canvas.getBoundingClientRect();W=rect.width;H=rect.height;dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);let top=$('header').offsetHeight,footer=$('legend').offsetHeight;let area=Math.max(120,H-top-footer);k=Math.min((W-24)/MODEL_W,(area-24)/MODEL_H);ox=(W-MODEL_W*k)/2;oy=top+(area-MODEL_H*k)/2;positionDemo();draw()}
+window.addEventListener('resize',resize);document.addEventListener('fullscreenchange',resize);new ResizeObserver(resize).observe($('header'));
+const text=(s,x,y,size=16,color='#233c4e',weight=600,align='center',mono=false)=>{g.font=weight+' '+size+'px '+(mono?'Consolas,"Courier New",monospace':'"Segoe UI",system-ui,sans-serif');g.textAlign=align;g.textBaseline='middle';g.fillStyle=color;g.fillText(s,x,y)};
+function rr(x,y,w,h,r,fill,stroke,width=1){g.beginPath();g.roundRect(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}}
+function line(p,c,width=1,dash=[]){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=c;g.lineWidth=width;g.lineJoin='round';g.lineCap='round';g.setLineDash(dash);g.stroke();g.setLineDash([])}
+function poly(p,fill,stroke,width=1){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}}
+function ell(x,y,a,b,fill,stroke,width=1){g.beginPath();g.ellipse(x,y,a,b,0,0,Math.PI*2);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}}
+function arrow(p,c,w=2,dash=[]){line(p,c,w,dash);let a=p.at(-2),b=p.at(-1),d=Math.atan2(b[1]-a[1],b[0]-a[0]),s=9;poly([b,[b[0]-s*Math.cos(d-.47),b[1]-s*Math.sin(d-.47)],[b[0]-s*Math.cos(d+.47),b[1]-s*Math.sin(d+.47)]],c)}
+function softShadow(x,y,w,h){g.save();g.shadowColor='#3e667b24';g.shadowBlur=13;g.shadowOffsetY=5;rr(x,y,w,h,10,'#fff');g.restore()}
+function hit(key,x,y,w,h,extra){activeHits.push({key,x,y,w,h,extra})}
+function heading(t,x,y,c='#284456',sub=''){text(t,x,y,19,c,750,'left');if(sub)text(sub,x,y+23,12,'#71838d',520,'left')}
+function dashed(x,y,w,h){rr(x,y,w,h,10,'#f5f7f8','#dce4e8',1);g.save();g.setLineDash([5,6]);rr(x+6,y+6,w-12,h-12,7,null,'#d6e0e5',1);g.restore()}
+function file(x,y,w,h,label,lines,t,on,key){
+ let fold=22;softShadow(x,y,w,h);poly([[x,y],[x+w-fold,y],[x+w,y+fold],[x+w,y+h],[x,y+h]],on?'#fff':'#f5f7f8',on?t.mid:'#dce4e7',1.3);
+ poly([[x+w-fold,y],[x+w-fold,y+fold],[x+w,y+fold]],on?t.light:'#e7edef',on?t.mid:'#dce4e7',1);
+ rr(x+11,y+13,58,25,5,on?t.light:'#edf1f3');text(label,x+40,y+25,13,on?t.main:'#899ba3',750);
+ if(on){let max=lines.reduce((v,a)=>Math.max(v,a.length),0),fs=Math.min(12.7,(w-29)/(max*.61)),dy=19;for(let i=0;i<lines.length;i++){text(lines[i],x+14,y+57+i*dy,fs,i%2?t.main:'#213e54',550,'left',true)}hit(key,x,y,w,h)}else{for(let i=0;i<4;i++)rr(x+17,y+58+i*21,w*(.35+.18*(i%3)),5,3,'#e1e8eb')}
+}
+function node(x,y,w,h,label,t,on,detail='',key=''){rr(x-w/2,y-h/2,w,h,8,on?t.light:'#f1f4f5',on?t.mid:'#dce4e7',1.3);if(on){text(label,x,y,Math.min(14,(w-10)/(Math.max(1,label.length)*.61)),t.main,700);if(detail)text(detail,x,y+h/2+13,11,t.main,560)}else rr(x-w*.25,y-2,w*.5,4,2,'#dce5e8');if(on&&key)hit(key,x-w/2,y-h/2,w,h)}
+function edges(parent,children,t,on){let c=on?t.main:'#dce5e8';for(let child of children)arrow([[parent.x,parent.y+18],[parent.x,parent.y+37],[child.x,parent.y+37],[child.x,child.y-19]],c,on?1.8:1.1)}
+function domTree(){
+ let t=theme.dom,on=enabled.dom;heading('DOM',378,66,on?t.main:'#a1b0b6','Об’єктне дерево документа');
+ const root={x:523,y:142},kids=[{x:405,y:252},{x:523,y:252},{x:640,y:252}];
+ edges(root,kids,t,on);node(root.x,root.y,110,41,'main',t,on,'','dom');
+ node(kids[0].x,kids[0].y,89,37,'h1',t,on,'заголовок','dom');
+ node(kids[1].x,kids[1].y,89,37,'p.note',t,on,hidden?'.hidden':'примітка','dom');
+ node(kids[2].x,kids[2].y,92,37,'button',t,on,'дія','dom');
+ if(on){text('p залишається у DOM',488,302,12,t.main,620);hit('dom',375,90,312,220)}
+}
+function cssTree(){
+ const t=theme.css,on=enabled.css;heading('CSSOM',378,338,on?t.main:'#a1b0b6','Вибрані правила авторських стилів');
+ let root={x:523,y:402},kids=[{x:390,y:497},{x:478,y:497},{x:566,y:497},{x:654,y:497}];
+ edges(root,kids,t,on);node(root.x,root.y,120,39,'CSS rules',t,on,'','cssom');
+ ['main','h1','.note','.note.hidden'].forEach((a,i)=>node(kids[i].x,kids[i].y,79,35,a,t,on,'','cssom'));
+ if(on){text('Змінюються обчислені стилі,',523,541,12,t.main,610);text('а правила CSSOM лишаються.',523,558,12,t.main,610);hit('cssom',374,355,320,205)}
+}
+function noteVisible(){return enabled.dom&&(!enabled.css||!hidden)}
+function renderTree(){
+ const t=theme.render,on=enabled.render,has=on&&enabled.dom;heading('Дерево рендерингу',755,66,on?t.main:'#a1b0b6','Вузли та обчислені стилі');
+ const root={x:864,y:158},kids=!noteVisible()?[{x:808,y:262,name:'h1'},{x:922,y:262,name:'button'}]:[{x:776,y:262,name:'h1'},{x:864,y:262,name:'p'},{x:952,y:262,name:'button'}];
+ if(has){edges(root,kids,t,true);node(root.x,root.y,119,43,'main',t,true,'','tree');for(let c of kids)node(c.x,c.y,82,37,c.name,t,true,'','tree');text(noteVisible()?'Видимі бокси':'p: display: none',864,312,13,t.main,680);text(noteVisible()?(enabled.css?'h1, p, button':'Стандартні стилі браузера'):'не створює боксу',864,331,12,'#688173',530);hit('tree',741,95,268,244)}
+ else{dashed(752,131,224,163);text(on?'Немає вмісту':'Рендеринг вимкнено',864,210,14,'#8699a1',650)}
+}
+function miniLayout(x,y,type){
+ const t=theme.render,on=enabled.render,w=144,h=118;
+ softShadow(x,y,w,h);rr(x,y,w,h,7,'#fff',on?t.mid:'#dce5e8',1.3);
+ if(!on){for(let j=0;j<3;j++)rr(x+15,y+22+j*22,78-j*12,7,3,'#e5ebed');return}
+ if(!enabled.dom){text('Немає вмісту',x+w/2,y+h/2,11,'#8699a1');return}
+ const hidden=!noteVisible();
+ if(type==='layout'){line([[x+12,y+11],[x+w-12,y+11]],t.main,1.4);line([[x+12,y+11],[x+12,y+h-10]],t.main,1.4);text('x',x+w-7,y+11,9,t.main);text('y',x+11,y+h-5,9,t.main);rr(x+24,y+20,w-48,22,3,'#f3f9f5',t.mid);rr(x+24,y+20,w-48,22,3,null,t.main,.8);if(!hidden)rr(x+24,y+50,w-48,21,3,t.light,t.main,.8);rr(x+24,y+(hidden?51:80),82,22,3,'#f3f9f5',t.main,.8);text('геометрія',x+w/2,y+h+15,12,t.main,620)}
+ if(type==='paint'){rr(x+14,y+17,w-28,h-34,3,'#fcfdfd','#c9dfd6');text('Вебтехнології',x+w/2,y+33,11,enabled.css?'#2051a6':'#222',720);if(!hidden){rr(x+25,y+44,w-50,19,2,enabled.css?'#edf4ff':'#fff');text('DOM + CSSOM',x+w/2,y+54,8,'#244761',520)}rr(x+34,y+(hidden?56:75),w-68,18,3,enabled.css?'#2476b9':'#eee',enabled.css?null:'#999');text('Змінити',x+w/2,y+(hidden?65:84),9,enabled.css?'#fff':'#222',650);text('текст і кольори',x+w/2,y+h+15,12,t.main,620)}
+ if(type==='composite'){for(let j=3;j>=0;j--){let xx=x+22+j*7,yy=y+15-j*4;poly([[xx,yy],[xx+87,yy+3],[xx+95,yy+75],[xx+8,yy+72]],['#cce4d7b5','#d5e6efb5','#e4e7c9b5','#f4f7f3b5'][j],t.mid,1)}text('композиція',x+w/2,y+h+15,12,t.main,620)}
+}
+function pipeline(){
+ const t=theme.render,on=enabled.render,col=on?t.main:'#d1dde1';heading('Візуалізація',760,417,on?t.main:'#a1b0b6','Послідовність показана схематично');
+ const positions=[{x:761,name:'Layout',type:'layout'},{x:984,name:'Paint',type:'paint'},{x:1208,name:'Compositing',type:'composite'}];
+ arrow([[864,350],[864,386],[731,386],[731,552],[752,552]],col,on?2.2:1.3);
+ for(let i=0;i<positions.length;i++){let a=positions[i];text(a.name,a.x+72,474,16,on?t.main:'#9aaab2',710);miniLayout(a.x,493,a.type);if(i<positions.length-1){let b=positions[i+1];arrow([[a.x+146,552],[b.x-12,552]],col,on?2.3:1.4)}if(on)hit(a.type,a.x,466,145,161)}
+ arrow([[1354,552],[1594,552],[1594,265],[1574,265]],col,on?2.4:1.3);if(on)text('зображення',1457,540,11,t.main,650);
+}
+function result(){
+ let x=1200,y=82,w=374,h=306;softShadow(x,y,w,h);rr(x,y,w,h,10,'#fff','#c9d8df',1.4);rr(x+2,y+2,w-4,36,8,'#edf3f5');for(let i=0;i<3;i++)ell(x+17+i*11,y+20,3.5,3.5,['#eaa89f','#e0c881','#9bc8b1'][i]);rr(x+62,y+10,w-83,19,4,'#fff','#dce5e9');text('Демонстраційна вебсторінка',x+w/2+15,y+20,11,'#627985',550);
+ const bx=x+28,by=y+57,bw=w-56;rr(bx,by,bw,h-79,5,'#fff','#e2e9ec');
+ if(!enabled.render){dashed(bx,by,bw,h-79);text('Рендеринг призупинено',x+w/2,by+99,16,'#8699a1',650);text('(навчальна модель)',x+w/2,by+123,12,'#8699a1',520)}
+ hit('result',x,y,w,39);heading('Результат на екрані',1200,45,'#31536a');
+ const message=!enabled.render?'Рендеринг вимкнено (модель)':!enabled.dom?'HTML вимкнено · вмісту немає':!enabled.css?'CSS вимкнено · стандартні стилі':!enabled.js?'JS вимкнено · кнопка не діє':hidden?'p: приховано · кнопка змістилась':'p: видимо · кнопка нижче';
+ const tt=!enabled.render||!enabled.dom?theme.neutral:!enabled.css?theme.css:theme.js;rr(x+10,y+h+12,w-20,32,7,tt.light,tt.mid);text(message,x+w/2,y+h+28,12,tt.main,650);
+}
+function jsLayer(){
+ let t=theme.js,on=enabled.js;heading('JavaScript',48,584,on?t.main:'#a0b0b7','Обробник натискання кнопки');
+ let x=48,y=622,w=560,h=107;softShadow(x,y,w,h);rr(x,y,w,h,9,on?'#fffdf8':'#f4f6f7',on?t.mid:'#dbe4e6');
+ if(on){rr(x+10,y+9,30,22,5,t.light);text('JS',x+25,y+20,12,t.main,800);for(let i=0;i<JS_LINES.length;i++)text(JS_LINES[i],x+52,y+15+i*21,11.8,i%2?t.main:'#5e4d33',560,'left',true);hit('js',x,y,w,h)}
+ else for(let i=0;i<4;i++)rr(x+16,y+15+i*20,w*(.38+.13*(i%3)),5,3,'#e0e6e7');
+ if(on&&enabled.dom){arrow([[608,674],[706,674],[706,319],[572,319],[572,252],[568,252]],t.main,2.2,[5,5]);rr(618,637,87,30,5,'#fffaf0',t.mid);text('зміна класу',661.5,651,11,t.main,700);text(hidden?'є клас .hidden':'немає .hidden',697,369,10,t.main,620,'right');}
+}
+function draw(){
+ g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.save();g.translate(ox,oy);g.scale(k,k);activeHits=[];
+ // The blue-gray registration grid remains fixed regardless of the selected information layers.
+ for(let x=28;x<1600;x+=55)for(let y=14;y<746;y+=55)ell(x,y,1.05,1.05,'#cbdadd87');
+ heading('Вихідні ресурси',48,44,'#31536a');
+ file(48,78,292,228,'HTML',HTML_LINES,theme.dom,enabled.dom,'html');
+ file(48,354,292,198,'CSS',CSS_LINES,theme.css,enabled.css,'css');
+ domTree();cssTree();renderTree();pipeline();result();jsLayer();
+ const hd=theme.dom,cs=theme.css,rd=theme.render;
+ arrow([[340,168],[365,168],[365,142],[457,142]],enabled.dom?hd.main:'#dce4e8',enabled.dom?2.1:1.2);
+ if(enabled.dom)text('розбір HTML',354,130,11,hd.main,650,'left');
+ arrow([[340,436],[365,436],[365,402],[457,402]],enabled.css?cs.main:'#dce4e8',enabled.css?2.1:1.2);
+ if(enabled.css)text('розбір CSS',354,391,11,cs.main,650,'left');
+ // Both object models inform style calculation and the simplified render tree.
+ arrow([[684,142],[716,142],[716,158],[794,158]],enabled.dom&&enabled.render?hd.main:'#dce5e8',enabled.dom&&enabled.render?2.1:1.1);
+ arrow([[693,402],[725,402],[725,181],[803,181]],enabled.css&&enabled.render?cs.main:'#dce5e8',enabled.css&&enabled.render?2.1:1.1);
+ if(enabled.render){text('обчислення стилів',753,117,11,rd.main,650);line([[1050,230],[1160,230]],'#dbe6e7',1.3,[4,4]);}
+ if(animationUntil>Date.now()){let progress=1-(animationUntil-Date.now())/650;g.save();g.globalAlpha=1-progress;for(let [x,y,w,h]of [[478,232,90,42],[739,140,257,191],[1215,135,342,228]])rr(x-3*progress,y-3*progress,w+6*progress,h+6*progress,8,null,theme.js.main,2.4);g.restore();if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
+ g.restore();
+}
+function popup(key,point){let p=$('popup'),content=$('popContent');content.replaceChildren();const kind=document.createElement('div');kind.className='popkind';const h=document.createElement('h2');h.id='popTitle';
+ if(key==='task'){kind.textContent='Самостійна або групова робота';h.textContent='Знайдіть потрібні шари';content.append(kind,h);let ol=document.createElement('ol');for(const s of ['Вимкніть CSS. Які властивості сторінки змінилися? Що залишилось без змін?','Виконайте JavaScript без CSS. Простежте зміну класу в DOM. Чому примітка не зникає? Підключіть CSS і перевірте.','Вимкніть JavaScript і натисніть кнопку. Поясніть результат.','Підключайте та відключайте HTML, CSS і JavaScript в різних комбінаціях. Обґрунтуйте кожен результат за схемою.']){let li=document.createElement('li');li.textContent=s;ol.append(li)}content.append(ol)}
+ else{let d=infos[key];if(!d)return;kind.textContent=d.type;h.textContent=d.title;content.append(kind,h);let t=document.createElement('p');t.textContent=d.text;content.append(t);if(d.code){let pre=document.createElement('pre');pre.textContent=d.code;content.append(pre)}}
+ p.hidden=false;let rect=p.getBoundingClientRect(),left=point?point.x+18:W-rect.width-22,top=point?point.y-rect.height*.28:$('header').offsetHeight+12;if(left+rect.width>W-15)left=point?point.x-rect.width-18:W-rect.width-15;left=Math.max(14,Math.min(W-rect.width-14,left));top=Math.max($('header').offsetHeight+7,Math.min(H-$('legend').offsetHeight-rect.height-10,top));p.style.left=left+'px';p.style.top=top+'px';
+}
+function closePopup(){$('popup').hidden=true}
+function positionDemo(){
+ const frame=$('liveDemo');if(!Number.isFinite(k))return;
+ Object.assign(frame.style,{left:(ox+1228*k)+'px',top:(oy+139*k)+'px',transform:'scale('+k+')',visibility:enabled.render?'visible':'hidden'});
+}
+function refreshStatus(){
+ const btn=$('simulate');btn.disabled=!enabled.dom||!enabled.js;btn.title=!enabled.dom?'HTML не підключено':!enabled.js?'JavaScript не підключено':'Виконати обробник кнопки';
+ let msg=!enabled.dom?'Немає HTML-вмісту':!noteVisible()?'Примітка прихована':hidden&&!enabled.css?'Примітка видима (клас hidden без CSS)':'Примітка видима';
+ if(!enabled.js)msg+=' · JS вимкнено';
+ $('state').innerHTML='<span class="status-dot"></span>'+msg;
+ $('sr').textContent=msg;
+}
+function syncDemo(){
+ const frame=$('liveDemo'),doc=frame.contentDocument;if(!doc||!doc.body)return;
+ let style=doc.getElementById('demo-css');
+ if(enabled.css){if(!style){style=doc.createElement('style');style.id='demo-css';style.textContent=CSS_LINES.join('\n');doc.head.append(style)}}
+ else if(style)style.remove();
+ if(!enabled.dom){doc.body.replaceChildren();hidden=false}
+ else {
+  if(!doc.querySelector('main'))doc.body.innerHTML=HTML_LINES.join('\n');
+  const note=doc.querySelector('.note'),btn=doc.getElementById('toggle');
+  note.classList.toggle('hidden',hidden);
+  btn.onclick=enabled.js?()=>{note.classList.toggle('hidden');hidden=note.classList.contains('hidden');animationUntil=Date.now()+650;refreshStatus();closePopup();draw()}:null;
+ }
+ positionDemo();refreshStatus();
+}
+$('liveDemo').addEventListener('load',syncDemo);
+function simulate(){if(enabled.dom&&enabled.js)$('liveDemo').contentDocument?.getElementById('toggle')?.click()}
+document.querySelectorAll('.layer').forEach(b=>b.onclick=()=>{let id=b.dataset.layer;enabled[id]=!enabled[id];b.setAttribute('aria-pressed',enabled[id]);closePopup();syncDemo();draw()});
+function setAll(v){for(let b of document.querySelectorAll('.layer')){enabled[b.dataset.layer]=v;b.setAttribute('aria-pressed',v)}closePopup();syncDemo();draw()}
+$('all').onclick=()=>setAll(true);$('none').onclick=()=>setAll(false);$('simulate').onclick=simulate;$('task').onclick=()=>popup('task');$('close').onclick=closePopup;document.addEventListener('keydown',e=>{if(e.key==='Escape')closePopup()});
+$('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen?.():$('app').requestFullscreen?.().catch(()=>{});if(!document.fullscreenEnabled)$('fullscreen').hidden=true;
+function find(e){let x=(e.clientX-ox)/k,y=(e.clientY-oy)/k;return [...activeHits].reverse().find(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)}
+canvas.addEventListener('mousemove',e=>canvas.style.cursor=find(e)?'pointer':'default');
+canvas.addEventListener('click',e=>{let h=find(e);if(!h){closePopup();return}if(h.key==='simulate')simulate();else popup(h.key,{x:e.clientX,y:e.clientY})});
+resize();syncDemo();
+</script></body></html>
